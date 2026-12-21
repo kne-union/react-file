@@ -309,7 +309,7 @@
     },
     {
       "title": "FileSystem 扩展预览类型",
-      "description": "通过 preset({ previewExtensions, previewMapping }) 扩展 .log / .dwg 等预览类型（对齐 table-view）",
+      "description": "通过 preset({ previewExtensions, previewMapping, fileType }) 扩展 .log / .dwg 等预览类型与文件类型图标（对齐 table-view）",
       "code": "./file-system-preview-preset.js",
       "scope": [
         {

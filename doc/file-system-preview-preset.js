@@ -12,7 +12,18 @@ const CadPreview = ({ filename, url }) => {
   );
 };
 
-// 对齐 @kne/table-view：通过 preset 扩展预览类型
+const CadIcon = ({ width, height }) => (
+  <svg viewBox="0 0 1024 1024" width={width} height={height}>
+    <path d="M793.6 0H152a152 152 0 0 0-152 152v720a152 152 0 0 0 152 152h720a152 152 0 0 0 152-152V256l-230.4-256z" fill="#EAEAEA" />
+    <path d="M793.6 0l172.8 192 57.6 64h-153.6a76.8 76.8 0 0 1-76.8-76.8V0z" fill="#434854" />
+    <path d="M704 832a32 32 0 0 1-32 32H32a32 32 0 0 1-32-32V480a32 32 0 0 1 32-32h640a32 32 0 0 1 32 32z" fill="#F0A35E" />
+    <text x="352" y="740" textAnchor="middle" fontSize="220" fontWeight="bold" fill="#FFFFFF">
+      DWG
+    </text>
+  </svg>
+);
+
+// 对齐 @kne/table-view：通过 preset 扩展预览类型；fileType 同时扩展文件类型图标
 preset({
   previewExtensions: {
     log: 'txt',
@@ -20,6 +31,10 @@ preset({
   },
   previewMapping: {
     cad: CadPreview
+  },
+  fileType: {
+    icons: { dwg: CadIcon },
+    alias: { log: 'txt' }
   }
 });
 

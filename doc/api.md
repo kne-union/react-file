@@ -722,6 +722,11 @@ preset({
   // 预览类型 key -> 预览组件（可新增或覆盖内置）
   previewMapping: {
     cad: CadPreview // 自定义组件，props 含 url / filename 等
+  },
+  // 文件类型图标扩展，透传给 @kne/react-file-type 的 preset
+  fileType: {
+    icons: { dwg: CadIcon }, // 图标组件接收 width / height
+    alias: { dxf: 'dwg' }
   }
 });
 ```
@@ -730,6 +735,7 @@ preset({
 |------|------|------|
 | previewMapping | object | 合并到内置 `typeComponentMapping`，如 `{ pdf, image, cad: Comp }` |
 | previewExtensions | object | 扩展名（不含点）到类型 key 的映射，如 `{ dwg: 'cad' }` |
+| fileType | object | 文件类型图标扩展 `{ icons, alias }`，透传给 `@kne/react-file-type` 的 `preset`，FileList、FileSystem 等用到文件类型图标的地方都会生效（含其他远程组件各自打包的 `@kne/react-file-type`） |
 
 也可通过 `components-core:File@preset` 在宿主初始化时调用。
 
