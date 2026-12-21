@@ -2,12 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Spin } from 'antd';
 import { CloudOutlined } from '@ant-design/icons';
 import { useIsMobile } from '@kne/responsive-utils';
+import { usePreset } from '@kne/global-context';
 import { DocxEditorViewer, useDocxEditor, useDocxPagination } from '@extend-ai/react-docx';
 import withLocale from '../../withLocale';
 import { useIntl } from '@kne/react-intl';
 import PreviewShell from './PreviewShell';
 import PreviewZoomControls from './PreviewZoomControls';
+import { DEFAULT_DOCX_WORKER_URL, installDocxWorkerLoader, setDocxWorkerUrl } from './docxWorkerLoader';
 import style from './style.module.scss';
+
+installDocxWorkerLoader();
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 // 推荐尺寸交给 DocxEditorViewer 按展示区宽度自适应计算：
@@ -16,9 +20,18 @@ const DEFAULT_ZOOM_MODE = 'fit-width';
 // viewer 回调解析出实际百分比之前，工具栏的占位显示值
 const INITIAL_ZOOM = 100;
 
-const DocxPreviewInner = ({ url, filename, className, height = 600, showHeader = true, onRemotePreview }) => {
+const DocxPreviewInner = ({ url, filename, className, height = 600, showHeader = true, onRemotePreview, apis: propsApis, docxWorkerUrl: docxWorkerUrlProp }) => {
   const { formatMessage } = useIntl();
   const isMobile = useIsMobile();
+  const { apis: baseApis } = usePreset();
+  const apis = Object.assign({}, baseApis, propsApis);
+  const docxWorkerUrl = docxWorkerUrlProp || apis.file?.docxWorkerUrl || DEFAULT_DOCX_WORKER_URL;
+
+  // 需在下方加载文档的 effect 之前执行，保证创建 worker 时已指向当前地址
+  useEffect(() => {
+    setDocxWorkerUrl(docxWorkerUrl);
+  }, [docxWorkerUrl]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [zoomLevel, setZoomLevel] = useState(DEFAULT_ZOOM_MODE);
