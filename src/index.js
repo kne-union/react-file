@@ -29,3 +29,4 @@ export { default as FileUpload, FileInput, useFileUpload, uploadFile, useUploadF
 export { default as FileSystem, PropertiesPanel, EntryIcon, calcPageSize, useFileSystemContext } from './components/FileSystem';
 export { default as withOSSFile } from './hocs/withOSSFile';
 export { default as preset, globalParams } from './preset';
+export { default as fileType } from '@kne/react-file-type';
