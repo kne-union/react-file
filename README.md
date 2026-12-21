@@ -1323,7 +1323,7 @@ render(<BaseExample />);
 ```
 
 - FileSystem 扩展预览类型
-- 通过 preset({ previewExtensions, previewMapping }) 扩展 .log / .dwg 等预览类型（对齐 table-view）
+- 通过 preset({ previewExtensions, previewMapping, fileType }) 扩展 .log / .dwg 等预览类型与文件类型图标（对齐 table-view）
 - _ReactFile(@kne/current-lib_react-file)[import * as _ReactFile from "@kne/react-file"],(@kne/current-lib_react-file/dist/index.css),remoteLoader(@kne/remote-loader)
 
 ```jsx
@@ -1341,7 +1341,18 @@ const CadPreview = ({ filename, url }) => {
   );
 };
 
-// 对齐 @kne/table-view：通过 preset 扩展预览类型
+const CadIcon = ({ width, height }) => (
+  <svg viewBox="0 0 1024 1024" width={width} height={height}>
+    <path d="M793.6 0H152a152 152 0 0 0-152 152v720a152 152 0 0 0 152 152h720a152 152 0 0 0 152-152V256l-230.4-256z" fill="#EAEAEA" />
+    <path d="M793.6 0l172.8 192 57.6 64h-153.6a76.8 76.8 0 0 1-76.8-76.8V0z" fill="#434854" />
+    <path d="M704 832a32 32 0 0 1-32 32H32a32 32 0 0 1-32-32V480a32 32 0 0 1 32-32h640a32 32 0 0 1 32 32z" fill="#F0A35E" />
+    <text x="352" y="740" textAnchor="middle" fontSize="220" fontWeight="bold" fill="#FFFFFF">
+      DWG
+    </text>
+  </svg>
+);
+
+// 对齐 @kne/table-view：通过 preset 扩展预览类型；fileType 同时扩展文件类型图标
 preset({
   previewExtensions: {
     log: 'txt',
@@ -1349,6 +1360,10 @@ preset({
   },
   previewMapping: {
     cad: CadPreview
+  },
+  fileType: {
+    icons: { dwg: CadIcon },
+    alias: { log: 'txt' }
   }
 });
 
@@ -2301,6 +2316,11 @@ preset({
   // 预览类型 key -> 预览组件（可新增或覆盖内置）
   previewMapping: {
     cad: CadPreview // 自定义组件，props 含 url / filename 等
+  },
+  // 文件类型图标扩展，透传给 @kne/react-file-type 的 preset
+  fileType: {
+    icons: { dwg: CadIcon }, // 图标组件接收 width / height
+    alias: { dxf: 'dwg' }
   }
 });
 ```
@@ -2309,6 +2329,7 @@ preset({
 |------|------|------|
 | previewMapping | object | 合并到内置 `typeComponentMapping`，如 `{ pdf, image, cad: Comp }` |
 | previewExtensions | object | 扩展名（不含点）到类型 key 的映射，如 `{ dwg: 'cad' }` |
+| fileType | object | 文件类型图标扩展 `{ icons, alias }`，透传给 `@kne/react-file-type` 的 `preset`，FileList、FileSystem 等用到文件类型图标的地方都会生效（含其他远程组件各自打包的 `@kne/react-file-type`） |
 
 也可通过 `components-core:File@preset` 在宿主初始化时调用。
 
