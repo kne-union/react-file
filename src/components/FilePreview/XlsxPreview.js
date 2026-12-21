@@ -2,12 +2,16 @@ import { useEffect, useMemo } from 'react';
 import { Alert, Button, Select, Space, Spin, Tabs, Tooltip } from 'antd';
 import { CloudOutlined, CompressOutlined, DownloadOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { useIsMobile } from '@kne/responsive-utils';
-import { XlsxViewer } from '@extend-ai/react-xlsx';
+import { XlsxViewer, setWasmSource } from '@extend-ai/react-xlsx';
 import classnames from 'classnames';
 import withLocale from '../../withLocale';
 import { useIntl } from '@kne/react-intl';
 import PreviewHeader from './PreviewHeader';
+import { installCrossOriginWorkerLoader } from './crossOriginWorkerLoader';
+import useOfficeWasmSource from './useOfficeWasmSource';
 import style from './style.module.scss';
+
+installCrossOriginWorkerLoader();
 
 // XlsxViewer 只有 errorState 渲染回调，用 effect 把失败接到远程预览切换上
 const XlsxLocalError = ({ error, onRemotePreview, fallbackMessage }) => {
@@ -98,8 +102,9 @@ const XlsxToolbar = ({ controller, fileName, onRemotePreview, remotePreviewLabel
   );
 };
 
-const XlsxPreviewInner = ({ url, filename, className, height = 600, showHeader = true, onRemotePreview }) => {
+const XlsxPreviewInner = ({ url, filename, className, height = 600, showHeader = true, onRemotePreview, apis, officeWasmUrl }) => {
   const { formatMessage } = useIntl();
+  useOfficeWasmSource('xlsx', setWasmSource, { officeWasmUrl, apis });
 
   if (!url) {
     return <Alert type="error" message={formatMessage({ id: 'FilePreview.fileNotFoundError' })} showIcon />;

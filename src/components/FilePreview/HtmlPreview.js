@@ -9,6 +9,7 @@ import withLocale from '../../withLocale';
 import { useIntl } from '@kne/react-intl';
 import { formatStaticUrl, toAjaxUrl } from '../../common/useStaticUrl';
 import { sanitizeHtmlDocument } from '../../common/sanitizeHtml';
+import { CDN_PACKAGES, getCdnPackageUrl } from './cdnAssets';
 
 const SRCDOC_IFRAME_SANDBOX = 'allow-scripts allow-same-origin';
 const REMOTE_IFRAME_SANDBOX = 'allow-same-origin allow-scripts allow-popups allow-forms';
@@ -56,7 +57,7 @@ const HtmlInnerPreviewInner = ({ data, apis: propsApis, contentWindowUrl: conten
   const { apis: baseApis } = usePreset();
   const { formatMessage } = useIntl();
   const apis = Object.assign({}, baseApis, propsApis);
-  const contentWindowUrl = contentWindowUrlProps || apis.file?.contentWindowUrl || 'https://cdn.jsdelivr.net/npm/@kne/iframe-resizer@0.1.3/dist/contentWindow.js';
+  const contentWindowUrl = contentWindowUrlProps || apis.file?.contentWindowUrl || getCdnPackageUrl(apis.file?.cdnUrl, CDN_PACKAGES.iframeResizer, 'dist/contentWindow.js');
 
   useEffect(() => {
     if (!ref.current || !data) {
