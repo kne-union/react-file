@@ -1,6 +1,6 @@
 {
   "name": "@kne/react-file",
-  "version": "0.1.64",
+  "version": "0.1.65",
   "description": "React文件操作组件库，提供文件上传、多格式预览、下载、列表管理及文件系统浏览，支持i18n",
   "syntax": {
     "esmodules": true
@@ -116,7 +116,8 @@
     "dayjs": "^1.11.13",
     "jszip": "^3.10.1",
     "lodash": "^4.17.23",
-    "react-pdf": "^10.2.0",
+    "pdfjs-dist": "5.4.296",
+    "react-pdf": "10.5.0",
     "react-to-print": "^3.0.5"
   }
 }

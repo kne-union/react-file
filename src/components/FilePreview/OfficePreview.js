@@ -80,14 +80,14 @@ const OfficePreviewInner = ({ url, filename, apis, className, showHeader = true,
     const onRemotePreview = enableRemotePreview ? () => setPreviewMode('remote') : undefined;
 
     if (previewType === 'docx') {
-      return <DocxPreviewInner {...props} url={url} filename={filename} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
+      return <DocxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
     }
 
     if (previewType === 'pptx') {
-      return <PptxPreviewInner {...props} url={url} filename={filename} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
+      return <PptxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
     }
 
-    return <XlsxPreviewInner {...props} url={url} filename={filename} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
+    return <XlsxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
   }
 
   if (!enableRemotePreview) {

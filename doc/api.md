@@ -116,11 +116,10 @@ PowerPoint 演示文稿预览组件。基于 `@extend-ai/react-pptx` 在浏览�
 | className | string | - | 自定义容器类名 |
 | height | number | 600 | 预览区域最小高度 |
 | showHeader | boolean | true | 是否显示顶部工具栏 |
-| pptxWasmUrl | string | `https://cdn.jsdelivr.net/npm/@extend-ai/react-pptx@0.5.0/dist/pptx_wasm_bg.wasm` | 解析用的 wasm 静态地址，也可通过 `preset({ apis: { file: { pptxWasmUrl } } })` 全局配置（与 `pdfjsUrl` 一致） |
+| officeWasmUrl | string \| object | - | 可选，覆盖 Word / Excel / PPT 解析用的 wasm 地址（默认使用宿主打包的 wasm），规则见「运行时资源」 |
+| pptxWasmUrl | string | - | 兼容旧配置，仅覆盖 PPT 的 wasm 地址，优先于 `officeWasmUrl`；也可通过 `apis.file.pptxWasmUrl` 配置 |
 | apis | object | - | API配置对象，与全局preset.apis合并 |
 | onRemotePreview | function | - | 传入后显示「原生预览」按钮，用于切换到远程Office预览 |
-
-wasm 由组件在加载演示文稿前通过 `setWasmSource()` 指向上述静态地址，宿主打包器无需处理 `.wasm` 资源；如需内网部署，把 `pptx_wasm_bg.wasm` 放到静态目录并配置 `pptxWasmUrl` 即可。
 
 ---
 
@@ -137,11 +136,33 @@ Word 文档预览组件。基于 `@extend-ai/react-docx` 在浏览器端 worker 
 | className | string | - | 自定义容器类名 |
 | height | number | 600 | 预览区域最小高度 |
 | showHeader | boolean | true | 是否显示顶部工具栏 |
-| docxWorkerUrl | string | `https://cdn.jsdelivr.net/npm/@extend-ai/react-docx@0.14.10/dist/docx-import-worker.js` | 跨域部署时使用的解析 worker 地址，也可通过 `preset({ apis: { file: { docxWorkerUrl } } })` 全局配置（与 `pdfjsUrl` 一致） |
+| officeWasmUrl | string \| object | - | 可选，覆盖 Word / Excel / PPT 解析用的 wasm 地址（默认使用宿主打包的 wasm），规则见「运行时资源」 |
 | apis | object | - | API配置对象，与全局preset.apis合并 |
 | onRemotePreview | function | - | 传入后显示「原生预览」按钮，用于切换到远程Office预览 |
 
-宿主打包产物与页面同源时直接使用包内 worker；部署到 CDN 等跨域地址时，组件会像 pdf.js 一样创建同源 blob worker 再加载 `docxWorkerUrl`，`docx_wasm_bg.wasm` 从该 worker 所在目录获取。如需内网部署，把 `docx-import-worker.js` 与 `docx_wasm_bg.wasm` 放到同一静态目录（需允许跨域）并配置 `docxWorkerUrl` 即可。
+> 本地解析失败时，传入 `onRemotePreview`（`OfficePreview` 默认传入）会自动切换到原生预览。
+
+---
+
+### 运行时资源
+
+能打包的资源统一由宿主打包器产出，版本与打包进页面的 JS 天然一致，无需同步到 CDN：
+
+| 预览 | 宿主打包 | 从 CDN 加载 |
+|------|----------|-------------|
+| PDF | pdf.js worker（`pdfjs-dist`，版本与 react-pdf 内置的 pdfjs 一致） | 字体 `standard_fonts/`、`cmaps/`（上百个数据文件，无法打包） |
+| Word / Excel / PPT | 解析 worker 与 wasm | - |
+| HTML | - | iframe 高度同步脚本 `@kne/iframe-resizer` 的 `dist/contentWindow.js` |
+
+宿主产物部署到 CDN 等与页面跨域的地址时，浏览器会拒绝直接创建 worker；组件会改为同源 blob worker 再加载原地址（静态资源需允许跨域），PDF 与 Office 预览统一处理，同源部署不受影响。
+
+CDN 资源地址优先级：单独指定 > `apis.file.cdnUrl` 模板 > 默认模板。
+
+- 单独指定：`PdfPreview` 的 `pdfjsUrl` 属性或 `apis.file.pdfjsUrl`（`pdfjs-dist` 包根目录）；`HtmlPreview` 的 `contentWindowUrl` 属性或 `apis.file.contentWindowUrl`
+- `apis.file.cdnUrl`：统一 CDN 包根目录模板，`{name}` 替换为包名、`{version}` 替换为版本，再拼接包内路径。例如 `${cdnHost}/components/{name}/{version}` 对应 `${cdnHost}/components/pdfjs-dist/5.4.296/cmaps/`
+- 默认模板：`https://cdn.jsdelivr.net/npm/{name}@{version}`
+
+Office wasm 默认使用宿主打包的文件，需要改从其它地址加载时用 `officeWasmUrl`（组件属性或 `apis.file.officeWasmUrl`）覆盖：字符串为模板，`{type}` 替换为 `docx` / `xlsx` / `pptx`，`{file}` 替换为对应文件名（`docx_wasm_bg.wasm` / `duke_sheets_wasm_bg.wasm` / `pptx_wasm_bg.wasm`），不含占位符时视为目录并自动拼接 `/{file}`；对象 `{ docx, xlsx, pptx }` 按类型强制指定。PPT 另兼容旧配置 `pptxWasmUrl` / `apis.file.pptxWasmUrl`，优先于 `officeWasmUrl`。覆盖的 wasm 须与安装的 `@extend-ai` 包版本一致。
 
 ---
 

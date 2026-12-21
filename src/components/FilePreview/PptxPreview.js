@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import classnames from 'classnames';
 import { Alert, Button, Segmented, Space, Spin, Tooltip } from 'antd';
 import { CloudOutlined, LeftOutlined, PictureOutlined, RightOutlined, UnorderedListOutlined } from '@ant-design/icons';
@@ -10,27 +10,22 @@ import withLocale from '../../withLocale';
 import { useIntl } from '@kne/react-intl';
 import PreviewShell from './PreviewShell';
 import PreviewZoomControls from './PreviewZoomControls';
+import { installCrossOriginWorkerLoader } from './crossOriginWorkerLoader';
+import useOfficeWasmSource from './useOfficeWasmSource';
 import style from './style.module.scss';
 
-// 与 PdfPreview 的 pdfjsUrl 一致：wasm 走静态 CDN，不参与宿主打包
-const DEFAULT_PPTX_WASM_URL = 'https://cdn.jsdelivr.net/npm/@extend-ai/react-pptx@0.5.0/dist/pptx_wasm_bg.wasm';
-
-// 首次解析前就指向 CDN，避免回落到包内的 new URL('pptx_wasm_bg.wasm', import.meta.url)
-setWasmSource(DEFAULT_PPTX_WASM_URL);
+installCrossOriginWorkerLoader();
 
 const SINGLE_MODE = 'slide';
 const ALL_MODE = 'continuous';
 
-const PptxPreviewInner = ({ url, filename, className, height = 600, showHeader = true, onRemotePreview, apis: propsApis, pptxWasmUrl: pptxWasmUrlProp }) => {
+const PptxPreviewInner = ({ url, filename, className, height = 600, showHeader = true, onRemotePreview, apis: propsApis, officeWasmUrl, pptxWasmUrl: pptxWasmUrlProp }) => {
   const { formatMessage } = useIntl();
   const isMobile = useIsMobile();
   const { apis: baseApis } = usePreset();
   const apis = Object.assign({}, baseApis, propsApis);
-  const pptxWasmUrl = pptxWasmUrlProp || apis.file?.pptxWasmUrl || DEFAULT_PPTX_WASM_URL;
-
-  useEffect(() => {
-    setWasmSource(pptxWasmUrl);
-  }, [pptxWasmUrl]);
+  // pptxWasmUrl 为兼容旧配置，优先于 officeWasmUrl
+  useOfficeWasmSource('pptx', setWasmSource, { officeWasmUrl, apis: propsApis, url: pptxWasmUrlProp || apis.file?.pptxWasmUrl });
 
   // 默认单页浏览（展示区左右悬浮翻页），可切到连续模式一次展示全部幻灯片
   const [mode, setMode] = useState(SINGLE_MODE);

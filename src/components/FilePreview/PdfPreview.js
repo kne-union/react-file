@@ -10,11 +10,23 @@ import withLocale from '../../withLocale';
 import { useIntl } from '@kne/react-intl';
 import PreviewShell from './PreviewShell';
 import PreviewZoomControls from './PreviewZoomControls';
+import { getCdnPackageUrl } from './cdnAssets';
+import { installCrossOriginWorkerLoader } from './crossOriginWorkerLoader';
 
 // 未加载到页面尺寸前，占位按 A4 竖版比例估算高度
 const DEFAULT_PAGE_RATIO = Math.SQRT2;
 // 提前一屏渲染即将滚入可视区的页面，避免滚动时出现空白
 const PAGE_PRELOAD_MARGIN = '100% 0px';
+
+installCrossOriginWorkerLoader();
+
+// 与 Office 预览一致，worker 由宿主打包器产出（须写成 new Worker(new URL(...)) 才会被识别为 worker chunk），
+// pdfjs-dist 版本须与 react-pdf 内置的 pdfjs 一致
+const ensurePdfWorker = () => {
+  if (typeof Worker !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerPort) {
+    pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url), { type: 'module' });
+  }
+};
 
 const PdfPreviewInner = p => {
   const { formatMessage } = useIntl();
@@ -50,11 +62,9 @@ const PdfPreviewInner = p => {
   const activeUrlRef = useRef(url);
   const { apis: baseApis } = usePreset();
   const apis = Object.assign({}, baseApis, propsApis);
-  const pdfjsUrl = pdfjsUrlProps || apis.file?.pdfjsUrl || 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.296';
-
-  useEffect(() => {
-    pdfjs.GlobalWorkerOptions.workerSrc = `${pdfjsUrl}/build/pdf.worker.min.mjs`;
-  }, [pdfjsUrl]);
+  useState(ensurePdfWorker);
+  // 字体与 cmaps 为上百个数据文件，无法打包，从 CDN 加载
+  const pdfjsUrl = pdfjsUrlProps || apis.file?.pdfjsUrl || getCdnPackageUrl(apis.file?.cdnUrl, { name: 'pdfjs-dist', version: pdfjs.version });
 
   const displayFileName = useMemo(() => filename || url?.split('?')[0]?.split('/').pop() || 'document.pdf', [filename, url]);
 
