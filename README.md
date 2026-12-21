@@ -2333,13 +2333,11 @@ preset({
 
 ---
 
-#### fileType
+#### FileType
 
-文件类型图标组件，即 `@kne/react-file-type` 的默认导出，会使用 `preset({ fileType })` 注册的扩展图标。其他组件库应通过 `components-core:File@fileType` 使用，不要自行依赖 `@kne/react-file-type`，以保证与 `preset` 使用同一实例。
+文件类型图标组件，即 `@kne/react-file-type` 的默认导出，会使用 `preset({ fileType })` 注册的扩展图标。其他组件库应通过 `components-core:File@FileType` 使用，不要自行依赖 `@kne/react-file-type`，以保证与 `preset` 使用同一实例。
 
 ```jsx
-const FileType = fileType;
-
 <FileType type="pdf" size={24} />
 ```
 
