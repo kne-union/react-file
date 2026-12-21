@@ -124,6 +124,27 @@ wasm 由组件在加载演示文稿前通过 `setWasmSource()` 指向上述静�
 
 ---
 
+### DocxPreview
+
+Word 文档预览组件。基于 `@extend-ai/react-docx` 在浏览器端 worker 中解析 `.docx`。
+
+#### 属性
+
+| 属性 | 类型 | 默认值 | 描述 |
+|------|------|--------|------|
+| url | string | - | DOCX 文件URL地址 |
+| filename | string | 'document.docx' | 文件名，显示在预览工具栏 |
+| className | string | - | 自定义容器类名 |
+| height | number | 600 | 预览区域最小高度 |
+| showHeader | boolean | true | 是否显示顶部工具栏 |
+| docxWorkerUrl | string | `https://cdn.jsdelivr.net/npm/@extend-ai/react-docx@0.14.10/dist/docx-import-worker.js` | 跨域部署时使用的解析 worker 地址，也可通过 `preset({ apis: { file: { docxWorkerUrl } } })` 全局配置（与 `pdfjsUrl` 一致） |
+| apis | object | - | API配置对象，与全局preset.apis合并 |
+| onRemotePreview | function | - | 传入后显示「原生预览」按钮，用于切换到远程Office预览 |
+
+宿主打包产物与页面同源时直接使用包内 worker；部署到 CDN 等跨域地址时，组件会像 pdf.js 一样创建同源 blob worker 再加载 `docxWorkerUrl`，`docx_wasm_bg.wasm` 从该 worker 所在目录获取。如需内网部署，把 `docx-import-worker.js` 与 `docx_wasm_bg.wasm` 放到同一静态目录（需允许跨域）并配置 `docxWorkerUrl` 即可。
+
+---
+
 ### MarkdownPreview
 
 Markdown文件预览组件。

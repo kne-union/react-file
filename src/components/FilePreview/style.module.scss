@@ -445,6 +445,15 @@
     }
   }
 
+  // 预留滚动条宽度：页面撑出滚动条时容器宽度不变，避免全部页面按新宽度重绘
+  .pdf-viewer-body {
+    scrollbar-gutter: stable;
+  }
+
+  .pdf-page-slot {
+    flex: none;
+  }
+
   .office-viewer-body-remote {
     min-height: 600px;
     background: #fff;
