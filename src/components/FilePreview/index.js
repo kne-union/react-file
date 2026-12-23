@@ -1,14 +1,10 @@
 export { default } from './FilePreview';
 export { FilePreviewInner } from './FilePreview';
 export { default as HtmlPreview } from './HtmlPreview';
-export { default as PdfPreview } from './PdfPreview';
+export { PdfPreview, OfficePreview, DocxPreview, XlsxPreview, PptxPreview } from './lazyNamedPreviews';
 export { default as TextPreview } from './TextPreview';
 export { default as ImagePreview } from './ImagePreview';
 export { default as UnknownPreview } from './UnknownPreview';
-export { default as OfficePreview } from './OfficePreview';
-export { default as DocxPreview } from './DocxPreview';
-export { default as XlsxPreview } from './XlsxPreview';
-export { default as PptxPreview } from './PptxPreview';
 export { default as OSSFilePreview } from './OSSFilePreview';
 export { default as AudioPreview } from './AudioPreview';
 export { default as VideoPreview } from './VideoPreview';
