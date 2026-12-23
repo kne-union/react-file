@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, useState } from 'react';
 import { Button } from 'antd';
 import { DesktopOutlined } from '@ant-design/icons';
 import { usePreset } from '@kne/global-context';
@@ -6,15 +6,17 @@ import { useIsMobile } from '@kne/responsive-utils';
 import Fetch from '@kne/react-fetch';
 import classnames from 'classnames';
 import { HtmlPreviewInner } from './HtmlPreview';
-import { DocxPreviewInner } from './DocxPreview';
-import { XlsxPreviewInner } from './XlsxPreview';
-import { PptxPreviewInner } from './PptxPreview';
 import PreviewShell from './PreviewShell';
+import PreviewSuspense from './PreviewSuspense';
 import { getOfficePreviewType } from './fileExtensions';
 import { UnknownPreviewInner } from './UnknownPreview';
 import withLocale from '../../withLocale';
 import { useIntl } from '@kne/react-intl';
 import style from './style.module.scss';
+
+const DocxPreviewInner = lazy(() => import('./DocxPreview').then(module => ({ default: module.DocxPreviewInner })));
+const XlsxPreviewInner = lazy(() => import('./XlsxPreview').then(module => ({ default: module.XlsxPreviewInner })));
+const PptxPreviewInner = lazy(() => import('./PptxPreview').then(module => ({ default: module.PptxPreviewInner })));
 
 const OfficeIframePreview = ({ url, apis: propsApis, className, ...props }) => {
   const { apis: baseApis } = usePreset();
@@ -80,14 +82,26 @@ const OfficePreviewInner = ({ url, filename, apis, className, showHeader = true,
     const onRemotePreview = enableRemotePreview ? () => setPreviewMode('remote') : undefined;
 
     if (previewType === 'docx') {
-      return <DocxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
+      return (
+        <PreviewSuspense>
+          <DocxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />
+        </PreviewSuspense>
+      );
     }
 
     if (previewType === 'pptx') {
-      return <PptxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
+      return (
+        <PreviewSuspense>
+          <PptxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />
+        </PreviewSuspense>
+      );
     }
 
-    return <XlsxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />;
+    return (
+      <PreviewSuspense>
+        <XlsxPreviewInner {...props} url={url} filename={filename} apis={apis} className={className} showHeader={showHeader} onRemotePreview={onRemotePreview} />
+      </PreviewSuspense>
+    );
   }
 
   if (!enableRemotePreview) {
